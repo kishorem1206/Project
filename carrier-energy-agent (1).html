@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrier · Energy Optimisation Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Carrier Brand Palette */
+  --carrier-navy:   #002D62;
+  --carrier-blue:   #0066CC;
+  --carrier-blue2:  #0052A3;
+  --carrier-lt:     #69B3E7;
+  --carrier-pale:   #D6E8F7;
+  --carrier-ice:    #EEF5FB;
+
+  /* UI System */
+  --canvas:    #F2F5F9;
+  --white:     #FFFFFF;
+  --panel-alt: #F7F9FC;
+  --border:    #D8DFE8;
+  --border-md: #B8C4D4;
+  --ink:       #001A3A;
+  --body:      #1D3050;
+  --muted:     #5A6E8A;
+  --faint:     #8FA3BB;
+
+  /* Status */
+  --green:     #00875A;
+  --green-lt:  rgba(0,135,90,0.10);
+  --red:       #D92D20;
+  --red-lt:    rgba(217,45,32,0.09);
+  --amber:     #B45309;
+  --amber-lt:  rgba(180,83,9,0.10);
+  --teal:      #0097A7;
+  --teal-lt:   rgba(0,151,167,0.10);
+
+  --shadow-sm: 0 1px 3px rgba(0,45,98,0.08), 0 1px 2px rgba(0,45,98,0.05);
+  --shadow-md: 0 4px 14px rgba(0,45,98,0.10), 0 2px 4px rgba(0,45,98,0.06);
+  --shadow-lg: 0 16px 48px rgba(0,45,98,0.15);
+  --r:         5px;
+  --r-md:      8px;
+  --r-lg:      12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:13px}
+body{font-family:'DM Sans',sans-serif;background:var(--canvas);color:var(--body);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* ── TOP HEADER ── */
+.topbar{background:var(--carrier-navy);height:52px;display:flex;align-items:center;flex-shrink:0;border-bottom:3px solid var(--carrier-blue)}
+.tb-brand{display:flex;align-items:center;height:100%;padding:0 24px;border-right:1px solid rgba(255,255,255,0.12);gap:12px;flex-shrink:0}
+.tb-logo{display:flex;flex-direction:column;line-height:1}
+.tb-logo-main{font-family:'DM Serif Display',serif;font-size:18px;font-weight:700;color:#fff;letter-spacing:.5px}
+.tb-logo-sub{font-family:'DM Mono',monospace;font-size:8px;color:var(--carrier-lt);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.tb-nav{display:flex;align-items:center;height:100%;flex:1}
+.tb-nav-item{height:100%;display:flex;align-items:center;padding:0 16px;font-size:12px;font-weight:400;color:rgba(255,255,255,0.60);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px;transition:all .15s;white-space:nowrap;gap:7px;flex-shrink:0}
+.tb-nav-item:hover{color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.05)}
+.tb-nav-item.active{color:#fff;border-bottom-color:var(--carrier-lt);font-weight:600}
+.tb-right{display:flex;align-items:center;gap:10px;padding:0 20px;border-left:1px solid rgba(255,255,255,0.12);flex-shrink:0}
+.live-badge{display:flex;align-items:center;gap:6px;padding:4px 11px;background:rgba(0,135,90,0.22);border:1px solid rgba(0,135,90,0.40);border-radius:20px;font-size:10.5px;font-family:'DM Mono',monospace;color:#4FCCA8}
+.live-dot{width:6px;height:6px;background:#4FCCA8;border-radius:50%;animation:livepulse 2s ease-in-out infinite}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.tb-plant{display:flex;align-items:center;gap:7px;padding:4px 12px;background:rgba(255,255,255,0.08);border-radius:20px;cursor:pointer}
+.tb-plant-av{width:26px;height:26px;background:var(--carrier-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;font-family:'DM Mono',monospace}
+.tb-plant-name{font-size:11.5px;color:rgba(255,255,255,0.78)}
+
+/* ── SUBBAR ── */
+.subbar{background:var(--white);height:44px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:12px;flex-shrink:0;box-shadow:var(--shadow-sm)}
+.subbar-title{font-family:'DM Serif Display',serif;font-size:15px;color:var(--ink);font-weight:400;white-space:nowrap}
+.sub-divider{width:1px;height:18px;background:var(--border);flex-shrink:0}
+.sub-filter{display:flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--panel-alt);font-size:11.5px;color:var(--body);cursor:pointer;white-space:nowrap}
+.sub-filter:hover{border-color:var(--border-md)}
+.sub-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.agent-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:rgba(0,45,98,0.07);border:1px solid rgba(0,45,98,0.15);border-radius:3px;font-size:9.5px;font-family:'DM Mono',monospace;color:var(--carrier-navy)}
+.agent-dot{width:5px;height:5px;background:var(--carrier-blue);border-radius:50%;display:inline-block}
+.btn-primary{display:flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--carrier-blue);border-radius:var(--r);background:var(--carrier-blue);font-size:11.5px;font-weight:600;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s}
+.btn-primary:hover{background:var(--carrier-blue2)}
+.btn-secondary{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--white);font-size:11.5px;font-weight:500;color:var(--body);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s}
+.btn-secondary:hover{background:var(--panel-alt);border-color:var(--border-md)}
+
+/* ── SHELL ── */
+.shell{display:flex;flex:1;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:210px;min-width:210px;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sb-section{padding:14px 0 4px}
+.sb-heading{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);padding:0 16px;margin-bottom:4px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:7px 16px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .12s;border-left:3px solid transparent}
+.sb-item:hover{background:var(--canvas);color:var(--body)}
+.sb-item.active{background:var(--carrier-ice);color:var(--carrier-blue);border-left-color:var(--carrier-blue);font-weight:600}
+.sb-item svg{width:14px;height:14px;flex-shrink:0;opacity:.7}
+.sb-item.active svg{opacity:1}
+.sb-badge{margin-left:auto;padding:1px 6px;background:var(--red-lt);color:var(--red);font-size:9.5px;font-family:'DM Mono',monospace;border-radius:10px;font-weight:600}
+.sb-badge.amber{background:var(--amber-lt);color:var(--amber)}
+.sb-bottom{margin-top:auto;padding:14px 16px;border-top:1px solid var(--border)}
+.scada-row{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:10.5px;color:var(--muted)}
+.scada-dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0}
+.scada-dot.amber{background:var(--amber)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;background:var(--canvas)}
+.page{display:none;padding:20px 24px}
+.page.active{display:block}
+
+/* ── KPI STRIP ── */
+.kpi-strip{display:grid;gap:12px;margin-bottom:18px}
+.ks-5{grid-template-columns:repeat(5,1fr)}
+.ks-4{grid-template-columns:repeat(4,1fr)}
+.kpi-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-md);padding:14px 16px 12px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-card.c-navy::before{background:var(--carrier-navy)}
+.kpi-card.c-blue::before{background:var(--carrier-blue)}
+.kpi-card.c-lt::before{background:var(--carrier-lt)}
+.kpi-card.c-green::before{background:var(--green)}
+.kpi-card.c-amber::before{background:var(--amber)}
+.kpi-card.c-red::before{background:var(--red)}
+.kpi-card.c-teal::before{background:var(--teal)}
+.kpi-label{font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.kpi-val{font-family:'DM Serif Display',serif;font-size:28px;color:var(--ink);letter-spacing:-.5px;line-height:1;margin-bottom:6px}
+.kpi-delta{font-size:11px;font-family:'DM Mono',monospace}
+.delta-pos{color:var(--green)}.delta-neg{color:var(--red)}.delta-warn{color:var(--amber)}.delta-neu{color:var(--muted)}
+
+/* ── PANELS ── */
+.panel{background:var(--white);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-sm);overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border);background:var(--panel-alt)}
+.panel-title{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--ink)}
+.ptl{width:3px;height:13px;background:var(--carrier-blue);border-radius:2px;flex-shrink:0}
+.panel-meta{font-size:10.5px;color:var(--faint);font-family:'DM Mono',monospace}
+.panel-body{padding:14px 16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.mb14{margin-bottom:14px}
+.g60-40{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin-bottom:14px}
+
+/* ── CHIPS ── */
+.chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:3px;font-size:10px;font-family:'DM Mono',monospace;font-weight:500;white-space:nowrap}
+.chip.navy  {background:rgba(0,45,98,0.08);   color:var(--carrier-navy)}
+.chip.blue  {background:rgba(0,102,204,0.10);  color:var(--carrier-blue)}
+.chip.green {background:var(--green-lt);       color:var(--green)}
+.chip.amber {background:var(--amber-lt);       color:var(--amber)}
+.chip.red   {background:var(--red-lt);         color:var(--red)}
+.chip.teal  {background:var(--teal-lt);        color:var(--teal)}
+.chip.lt    {background:rgba(105,179,231,0.15);color:var(--carrier-blue2)}
+
+/* ── ENERGY GAUGE / HERO ── */
+.energy-hero{background:var(--carrier-navy);border-radius:var(--r-md);padding:22px 26px;margin-bottom:18px;position:relative;overflow:hidden}
+.energy-hero::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--carrier-blue),var(--carrier-lt))}
+.eh-label{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.6px;color:var(--carrier-lt);margin-bottom:10px}
+.eh-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:20px;align-items:center}
+.eh-metric{text-align:center}
+.eh-metric-val{font-family:'DM Serif Display',serif;font-size:32px;color:#fff;line-height:1;margin-bottom:4px}
+.eh-metric-unit{font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px}
+.eh-metric-delta{font-size:11px;font-family:'DM Mono',monospace}
+.eh-divider{width:1px;height:60px;background:rgba(255,255,255,0.12)}
+.eh-status{display:flex;flex-direction:column;align-items:center;gap:6px}
+.agent-ring{width:56px;height:56px;border-radius:50%;background:rgba(0,102,204,0.25);border:2px solid var(--carrier-blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;font-family:'DM Mono',monospace;animation:agentPulse 3s ease-in-out infinite}
+@keyframes agentPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,102,204,0)}50%{box-shadow:0 0 0 8px rgba(0,102,204,0.18)}}
+.eh-status-lbl{font-size:10px;font-family:'DM Mono',monospace;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:.8px}
+
+/* ── PROGRESS ROWS ── */
+.pg-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.pg-lbl{font-size:11.5px;color:var(--body);width:150px;flex-shrink:0}
+.pg-track{flex:1;height:6px;background:var(--canvas);border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.pg-fill{height:100%;border-radius:3px;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.pg-val{font-family:'DM Mono',monospace;font-size:11px;width:44px;text-align:right;flex-shrink:0;color:var(--body)}
+
+/* ── ANOMALY / ALERT CARDS ── */
+.alert-row{display:flex;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border);align-items:flex-start;transition:background .1s}
+.alert-row:hover{background:#F9FAFC}
+.alert-row:last-child{border-bottom:none}
+.alert-sev{width:3px;border-radius:2px;align-self:stretch;flex-shrink:0;min-height:40px}
+.alert-sev.critical{background:var(--red)}
+.alert-sev.warning{background:var(--amber)}
+.alert-sev.info{background:var(--carrier-blue)}
+.alert-sev.resolved{background:var(--green)}
+.alert-icon{width:34px;height:34px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.alert-body{flex:1}
+.alert-name{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.alert-desc{font-size:11.5px;color:var(--muted);line-height:1.55}
+.alert-meta{font-size:10.5px;font-family:'DM Mono',monospace;color:var(--faint);margin-top:4px}
+.alert-action{flex-shrink:0;padding:5px 12px;border:1px solid var(--border-md);border-radius:var(--r);background:var(--white);font-size:11px;font-weight:500;color:var(--body);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s;white-space:nowrap;align-self:center}
+.alert-action:hover{background:var(--carrier-blue);color:#fff;border-color:var(--carrier-blue)}
+
+/* ── LIVE CHART SIMULATION ── */
+.chart-area{height:160px;display:flex;align-items:flex-end;gap:5px;padding:10px 0 0;position:relative;overflow:hidden}
+.chart-grid{position:absolute;inset:10px 0 24px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.grid-line{width:100%;height:1px;background:rgba(0,45,98,0.06)}
+.bar-grp{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar-inner{display:flex;gap:2px;align-items:flex-end;width:100%;justify-content:center;height:120px}
+.c-bar{border-radius:3px 3px 0 0;cursor:pointer;transition:opacity .12s}
+.c-bar:hover{opacity:.72}
+.bar-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--faint);text-align:center}
+
+/* ── ASSET TABLE ── */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--faint);padding:8px 14px;text-align:left;border-bottom:1px solid var(--border);background:var(--panel-alt);font-weight:500;white-space:nowrap}
+.data-table td{padding:9px 14px;font-size:12px;color:var(--body);border-bottom:1px solid var(--border);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tbody tr{cursor:pointer;transition:background .1s}
+.data-table tbody tr:hover td{background:#F5F8FC}
+.cell-primary{font-size:12.5px;font-weight:500;color:var(--ink)}
+.cell-sub{font-size:10.5px;color:var(--faint);font-family:'DM Mono',monospace;margin-top:1px}
+
+/* ── LOAD DISPATCH ── */
+.dispatch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.dispatch-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow-sm);transition:all .15s;cursor:pointer}
+.dispatch-card:hover{border-color:var(--border-md);box-shadow:var(--shadow-md)}
+.dispatch-card.dispatching{border-color:var(--carrier-blue);background:var(--carrier-ice)}
+.dc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dc-name{font-size:12.5px;font-weight:600;color:var(--ink)}
+.dc-icon{font-size:20px}
+.dc-load{font-family:'DM Serif Display',serif;font-size:24px;color:var(--carrier-navy);line-height:1;margin-bottom:3px}
+.dc-load-lbl{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.dc-bar-track{height:6px;background:var(--canvas);border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.dc-bar-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.dc-action{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.dc-status{font-size:10px;font-family:'DM Mono',monospace}
+
+/* ── SCADA SETPOINT ── */
+.setpoint-card{background:var(--carrier-navy);border-radius:var(--r-md);padding:18px 20px;position:relative;overflow:hidden}
+.setpoint-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--carrier-blue),var(--carrier-lt))}
+.sp-eyebrow{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.6px;color:var(--carrier-lt);margin-bottom:8px}
+.sp-label{font-size:12px;color:rgba(255,255,255,0.72);margin-bottom:4px}
+.sp-val{font-family:'DM Serif Display',serif;font-size:36px;color:#fff;line-height:1;margin-bottom:2px}
+.sp-unit{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:.8px}
+
+/* ── ESG GAUGE ── */
+.esg-ring-wrap{display:flex;align-items:center;justify-content:center;padding:14px 0}
+
+/* ── OVERLAY ── */
+.overlay{position:fixed;inset:0;background:rgba(0,22,50,0.45);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s}
+.overlay.open{opacity:1;pointer-events:all}
+.overlay-panel{background:var(--white);border-radius:var(--r-lg);width:700px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);transform:translateY(16px);transition:transform .2s;position:relative}
+.overlay.open .overlay-panel{transform:translateY(0)}
+.ol-head{padding:18px 22px 14px;border-bottom:1px solid var(--border);background:var(--carrier-navy);position:relative;border-radius:var(--r-lg) var(--r-lg) 0 0}
+.ol-head::after{content:'';position:absolute;bottom:-1px;left:0;width:70px;height:2px;background:var(--carrier-blue)}
+.ol-title{font-family:'DM Serif Display',serif;font-size:19px;color:#fff;margin-bottom:4px}
+.ol-sub{font-size:11px;color:rgba(255,255,255,0.5);font-family:'DM Mono',monospace}
+.ol-close{position:absolute;top:16px;right:18px;width:28px;height:28px;background:rgba(255,255,255,0.12);border:none;border-radius:50%;color:rgba(255,255,255,0.7);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+.ol-body{padding:20px 22px}
+.ol-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.ol-stat{background:var(--panel-alt);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+.ol-stat-lbl{font-size:9.5px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.6px;color:var(--faint);margin-bottom:5px}
+.ol-stat-val{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink)}
+
+/* ── TABS ── */
+.tab-row{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--white);border-radius:var(--r-md) var(--r-md) 0 0;overflow:hidden}
+.tab-btn{padding:9px 16px;font-size:12px;color:var(--muted);cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s;white-space:nowrap;font-weight:400}
+.tab-btn:hover{color:var(--ink);background:var(--canvas)}
+.tab-btn.active{color:var(--carrier-blue);border-bottom-color:var(--carrier-blue);font-weight:600}
+
+/* ── SPINNER ── */
+.spinner{width:13px;height:13px;border:2px solid rgba(255,255,255,0.25);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── MISC ── */
+@keyframes tileIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page.active .kpi-card{animation:tileIn .3s ease both}
+.page.active .kpi-card:nth-child(1){animation-delay:.04s}
+.page.active .kpi-card:nth-child(2){animation-delay:.08s}
+.page.active .kpi-card:nth-child(3){animation-delay:.12s}
+.page.active .kpi-card:nth-child(4){animation-delay:.16s}
+.page.active .kpi-card:nth-child(5){animation-delay:.20s}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:3px}
+.link-btn{font-size:11px;color:var(--carrier-blue);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif}
+.section-label{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--faint);margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="tb-brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <ellipse cx="14" cy="14" rx="13" ry="13" fill="#0066CC"/>
+      <text x="14" y="19" text-anchor="middle" font-family="DM Serif Display,serif" font-size="13" font-weight="700" fill="white">C</text>
+    </svg>
+    <div class="tb-logo">
+      <div class="tb-logo-main">Carrier</div>
+      <div class="tb-logo-sub">Energy Optimisation Agent</div>
+    </div>
+  </div>
+  <nav class="tb-nav">
+    <div class="tb-nav-item active" data-page="dashboard" onclick="goPage('dashboard',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="13" height="13"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Live Dashboard
+    </div>
+    <div class="tb-nav-item" data-page="anomalies" onclick="goPage('anomalies',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="13" height="13"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Anomaly Detection
+      <span style="background:var(--red);color:#fff;font-size:9px;font-family:'DM Mono',monospace;padding:1px 5px;border-radius:10px;margin-left:2px">5</span>
+    </div>
+    <div class="tb-nav-item" data-page="dispatch" onclick="goPage('dispatch',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="13" height="13"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Load Dispatch
+    </div>
+    <div class="tb-nav-item" data-page="assets" onclick="goPage('assets',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="13" height="13"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+      Asset Health
+    </div>
+    <div class="tb-nav-item" data-page="esg" onclick="goPage('esg',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="13" height="13"><path d="M12 2a10 10 0 0 0-6.88 17.25"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg>
+      ESG &amp; ISO 50001
+    </div>
+  </nav>
+  <div class="tb-right">
+    <div class="live-badge"><span class="live-dot"></span>SCADA Live</div>
+    <div class="tb-plant">
+      <div class="tb-plant-av">P3</div>
+      <span class="tb-plant-name">Plant 3 · Collierville, TN</span>
+    </div>
+  </div>
+</header>
+
+<!-- SUBBAR -->
+<div class="subbar">
+  <div class="subbar-title" id="subbar-title">Energy Operations · Live Feed</div>
+  <div class="sub-divider"></div>
+  <div class="sub-filter">Today · Shift B</div>
+  <div class="sub-filter">All Asset Classes</div>
+  <div class="sub-filter">&#9660; Compare Plants</div>
+  <div class="sub-right">
+    <div class="agent-badge"><span class="agent-dot"></span>AI Agent · Autonomous Mode</div>
+    <button class="btn-secondary">Export Report</button>
+    <button class="btn-primary" onclick="syncNow(this)">
+      <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      Sync SCADA
+    </button>
+  </div>
+</div>
+
+<!-- SHELL -->
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-section">
+      <div class="sb-heading">Monitoring</div>
+      <div class="sb-item active" data-page="dashboard" onclick="goPage('dashboard',this)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Live Dashboard
+      </div>
+      <div class="sb-item" data-page="anomalies" onclick="goPage('anomalies',this)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+        Anomaly Alerts
+        <span class="sb-badge">5</span>
+      </div>
+      <div class="sb-item" data-page="assets" onclick="goPage('assets',this)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        Asset Health
+        <span class="sb-badge amber">3</span>
+      </div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-heading">Optimisation</div>
+      <div class="sb-item" data-page="dispatch" onclick="goPage('dispatch',this)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Load Dispatch
+      </div>
+      <div class="sb-item" data-page="esg" onclick="goPage('esg',this)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        ESG &amp; ISO 50001
+      </div>
+    </div>
+    <div class="sb-bottom">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--faint);margin-bottom:8px">Data Sources</div>
+      <div class="scada-row"><span class="scada-dot"></span>SCADA · Real-time</div>
+      <div class="scada-row"><span class="scada-dot"></span>Smart Meters</div>
+      <div class="scada-row"><span class="scada-dot"></span>Grid Price API</div>
+      <div class="scada-row"><span class="scada-dot amber"></span>Weather Feed</div>
+      <div style="margin-top:10px;font-size:10px;color:var(--faint);font-family:'DM Mono',monospace;line-height:1.6">Last sync: 42s ago<br>Polling: 30s intervals</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ═══════ LIVE DASHBOARD ═══════ -->
+    <div class="page active" id="page-dashboard">
+
+      <!-- KPI Strip -->
+      <div class="kpi-strip ks-5">
+        <div class="kpi-card c-navy">
+          <div class="kpi-label">Energy Cost Today</div>
+          <div class="kpi-val">$8,240</div>
+          <div class="kpi-delta delta-pos">↓ 14.2% vs prior shift</div>
+        </div>
+        <div class="kpi-card c-blue">
+          <div class="kpi-label">Total Consumption</div>
+          <div class="kpi-val">142kW</div>
+          <div class="kpi-delta delta-pos">↓ 18kW demand reduction</div>
+        </div>
+        <div class="kpi-card c-green">
+          <div class="kpi-label">Peak Demand</div>
+          <div class="kpi-val">84%</div>
+          <div class="kpi-delta delta-pos">↓ Below 90% threshold</div>
+        </div>
+        <div class="kpi-card c-amber">
+          <div class="kpi-label">Carbon Intensity</div>
+          <div class="kpi-val">0.42</div>
+          <div class="kpi-delta delta-warn">kgCO₂/kWh · –8% MTD</div>
+        </div>
+        <div class="kpi-card c-teal">
+          <div class="kpi-label">Agent Dispatches</div>
+          <div class="kpi-val">23</div>
+          <div class="kpi-delta delta-neu">Autonomous · shift B</div>
+        </div>
+      </div>
+
+      <!-- Energy Hero -->
+      <div class="energy-hero">
+        <div class="eh-label">AI Agent · Real-Time Energy Snapshot · Shift B · 14:32 EST</div>
+        <div class="eh-grid">
+          <div class="eh-metric">
+            <div class="eh-metric-unit">Chillers</div>
+            <div class="eh-metric-val">62kW</div>
+            <div class="eh-metric-delta" style="color:#4FCCA8">▼ –12%</div>
+          </div>
+          <div class="eh-divider"></div>
+          <div class="eh-metric">
+            <div class="eh-metric-unit">HVAC / AHU</div>
+            <div class="eh-metric-val">38kW</div>
+            <div class="eh-metric-delta" style="color:#FFCC66">▼ –6%</div>
+          </div>
+          <div class="eh-divider"></div>
+          <div class="eh-status">
+            <div class="agent-ring">AI</div>
+            <div class="eh-status-lbl">Auto Dispatch</div>
+          </div>
+          <div class="eh-divider"></div>
+          <div class="eh-metric">
+            <div class="eh-metric-unit">Compressed Air</div>
+            <div class="eh-metric-val">24kW</div>
+            <div class="eh-metric-delta" style="color:#FF8080">▲ +3%</div>
+          </div>
+          <div class="eh-divider"></div>
+          <div class="eh-metric">
+            <div class="eh-metric-unit">Grid Price</div>
+            <div class="eh-metric-val">$0.11</div>
+            <div class="eh-metric-delta" style="color:rgba(255,255,255,0.55)">/kWh · Off-peak</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart + Alerts -->
+      <div class="g60-40">
+        <div class="panel mb14">
+          <div class="panel-head">
+            <div class="panel-title"><span class="ptl"></span>Energy Load Profile · Today vs. Baseline</div>
+            <div class="panel-meta">kW · 15-min intervals</div>
+          </div>
+          <div class="panel-body">
+            <div style="display:flex;gap:16px;margin-bottom:10px">
+              <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)"><div style="width:10px;height:10px;background:var(--carrier-blue);border-radius:2px"></div>Actual</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)"><div style="width:10px;height:10px;background:var(--carrier-pale);border:1px solid var(--carrier-lt);border-radius:2px"></div>Baseline</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--green)"><div style="width:10px;height:10px;background:var(--green-lt);border:1px solid var(--green);border-radius:2px"></div>AI Dispatch Window</div>
+            </div>
+            <div class="chart-area" style="position:relative">
+              <div class="chart-grid"><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div></div>
+              <!-- 12 bar groups representing hourly data -->
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:72px;background:var(--carrier-pale);border:1px solid var(--carrier-lt)"></div><div class="c-bar" style="width:14px;height:68px;background:var(--carrier-blue);opacity:.7"></div></div><div class="bar-lbl">06</div></div>
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:80px;background:var(--carrier-pale);border:1px solid var(--carrier-lt)"></div><div class="c-bar" style="width:14px;height:76px;background:var(--carrier-blue);opacity:.75"></div></div><div class="bar-lbl">07</div></div>
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:95px;background:var(--carrier-pale);border:1px solid var(--carrier-lt)"></div><div class="c-bar" style="width:14px;height:88px;background:var(--carrier-blue);opacity:.8"></div></div><div class="bar-lbl">08</div></div>
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:105px;background:var(--carrier-pale);border:1px solid var(--carrier-lt)"></div><div class="c-bar" style="width:14px;height:94px;background:var(--carrier-blue);opacity:.8"></div></div><div class="bar-lbl">09</div></div>
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:112px;background:var(--carrier-pale);border:1px solid var(--carrier-lt)"></div><div class="c-bar" style="width:14px;height:96px;background:var(--carrier-blue);opacity:.82"></div></div><div class="bar-lbl">10</div></div>
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:108px;background:var(--carrier-pale);border:1px solid var(--carrier-lt)"></div><div class="c-bar" style="width:14px;height:92px;background:var(--carrier-blue);opacity:.82"></div></div><div class="bar-lbl">11</div></div>
+              <!-- AI dispatch window: green bars -->
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:115px;background:var(--carrier-pale);border:1px solid var(--carrier-lt)"></div><div class="c-bar" style="width:14px;height:78px;background:var(--green);opacity:.85"></div></div><div class="bar-lbl">12</div></div>
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:118px;background:var(--carrier-pale);border:1px solid var(--carrier-lt)"></div><div class="c-bar" style="width:14px;height:74px;background:var(--green);opacity:.85"></div></div><div class="bar-lbl">13</div></div>
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:110px;background:var(--carrier-pale);border:1px solid var(--carrier-lt)"></div><div class="c-bar" style="width:14px;height:80px;background:var(--green);opacity:.85"></div></div><div class="bar-lbl">14 ◀</div></div>
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:105px;background:var(--carrier-pale);border:1px solid var(--carrier-lt);opacity:.5"></div><div class="c-bar" style="width:14px;height:3px;background:var(--carrier-blue);opacity:.3"></div></div><div class="bar-lbl">15</div></div>
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:98px;background:var(--carrier-pale);border:1px solid var(--carrier-lt);opacity:.5"></div></div><div class="bar-lbl">16</div></div>
+              <div class="bar-grp"><div class="bar-inner"><div class="c-bar" style="width:14px;height:88px;background:var(--carrier-pale);border:1px solid var(--carrier-lt);opacity:.5"></div></div><div class="bar-lbl">17</div></div>
+            </div>
+            <div style="background:var(--carrier-ice);border:1px solid var(--carrier-pale);border-radius:var(--r);padding:8px 12px;margin-top:10px;font-size:11px;color:var(--carrier-navy)">
+              ✦ <strong>AI Agent dispatched 3 load reductions</strong> between 12:00–14:30 · Avoided $340 in peak demand charges · Grid price signal triggered off-peak deferral of Chiller 2 pre-cooling
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Alerts Preview -->
+        <div>
+          <div class="panel mb14">
+            <div class="panel-head">
+              <div class="panel-title"><span class="ptl"></span>Active Anomalies</div>
+              <span class="chip red">5 Active</span>
+            </div>
+            <div class="alert-row">
+              <div class="alert-sev critical"></div>
+              <div class="alert-icon" style="background:var(--red-lt)">🌡️</div>
+              <div class="alert-body">
+                <div class="alert-name">Chiller-2 · Phantom Load Detected</div>
+                <div class="alert-desc">Drawing 8.4kW during off-shift. Compressor running at 18% capacity — inefficiency threshold exceeded.</div>
+                <div class="alert-meta">14:18 EST · Root cause: setpoint not reset · SCADA write pending</div>
+              </div>
+              <button class="alert-action" onclick="goPage('anomalies',null)">Dispatch Fix</button>
+            </div>
+            <div class="alert-row">
+              <div class="alert-sev warning"></div>
+              <div class="alert-icon" style="background:var(--amber-lt)">💨</div>
+              <div class="alert-body">
+                <div class="alert-name">AHU-4 · HVAC Overcooling Off-Shift</div>
+                <div class="alert-desc">Zone 4 dropping to 68°F during production gap. Schedule override recommended.</div>
+                <div class="alert-meta">13:55 EST · Est. waste: 2.1kWh/hr</div>
+              </div>
+              <button class="alert-action">Acknowledge</button>
+            </div>
+            <div class="alert-row">
+              <div class="alert-sev warning"></div>
+              <div class="alert-icon" style="background:var(--amber-lt)">🔧</div>
+              <div class="alert-body">
+                <div class="alert-name">Compressor-7 · Voltage Imbalance</div>
+                <div class="alert-desc">Motor efficiency down 4.2% from 3-phase imbalance. Penalty tariff risk.</div>
+                <div class="alert-meta">12:40 EST · Maintenance flagged</div>
+              </div>
+              <button class="alert-action" onclick="goPage('anomalies',null)">Review</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title"><span class="ptl"></span>Waste Patterns · Shift B</div><div class="panel-meta">AI-detected</div></div>
+            <div class="panel-body">
+              <div class="pg-row"><div class="pg-lbl">Phantom Loads</div><div class="pg-track"><div class="pg-fill" style="width:72%;background:var(--red)"></div></div><div class="pg-val" style="color:var(--red)">8.4kW</div></div>
+              <div class="pg-row"><div class="pg-lbl">HVAC Overcooling</div><div class="pg-track"><div class="pg-fill" style="width:54%;background:var(--amber)"></div></div><div class="pg-val" style="color:var(--amber)">6.3kW</div></div>
+              <div class="pg-row"><div class="pg-lbl">Compressed Air Leak</div><div class="pg-track"><div class="pg-fill" style="width:36%;background:var(--amber)"></div></div><div class="pg-val" style="color:var(--amber)">4.2kW</div></div>
+              <div class="pg-row"><div class="pg-lbl">Furnace Heat Cycling</div><div class="pg-track"><div class="pg-fill" style="width:28%;background:var(--carrier-blue)"></div></div><div class="pg-val">3.3kW</div></div>
+              <div class="pg-row" style="margin-bottom:0"><div class="pg-lbl">Lighting Off-Window</div><div class="pg-track"><div class="pg-fill" style="width:18%;background:var(--carrier-lt)"></div></div><div class="pg-val">2.1kW</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ ANOMALY DETECTION ═══════ -->
+    <div class="page" id="page-anomalies">
+      <div class="kpi-strip ks-4">
+        <div class="kpi-card c-red"><div class="kpi-label">Critical Anomalies</div><div class="kpi-val" style="color:var(--red)">2</div><div class="kpi-delta delta-neg">Immediate SCADA action</div></div>
+        <div class="kpi-card c-amber"><div class="kpi-label">Warnings</div><div class="kpi-val" style="color:var(--amber)">3</div><div class="kpi-delta delta-warn">Monitor & schedule fix</div></div>
+        <div class="kpi-card c-green"><div class="kpi-label">Resolved Today</div><div class="kpi-val">8</div><div class="kpi-delta delta-pos">Avg resolution: 12 min</div></div>
+        <div class="kpi-card c-blue"><div class="kpi-label">Energy Saved</div><div class="kpi-val">24kW</div><div class="kpi-delta delta-pos">↓ From resolved anomalies</div></div>
+      </div>
+
+      <div class="panel mb14">
+        <div class="panel-head">
+          <div class="panel-title"><span class="ptl"></span>Anomaly Feed · AI Root-Cause Attribution · Plant 3</div>
+          <div style="display:flex;gap:6px">
+            <div class="tab-row" style="margin-bottom:0;border-bottom:none;border-radius:var(--r);overflow:hidden">
+              <button class="tab-btn active" onclick="setAnomalyTab(this,'all')">All</button>
+              <button class="tab-btn" onclick="setAnomalyTab(this,'critical')">Critical</button>
+              <button class="tab-btn" onclick="setAnomalyTab(this,'hvac')">HVAC</button>
+              <button class="tab-btn" onclick="setAnomalyTab(this,'chiller')">Chillers</button>
+            </div>
+          </div>
+        </div>
+        <div id="anomaly-list">
+          <div class="alert-row">
+            <div class="alert-sev critical"></div>
+            <div class="alert-icon" style="background:var(--red-lt);font-size:18px">🌡️</div>
+            <div class="alert-body">
+              <div class="alert-name">Chiller-2 · Phantom Load During Off-Shift</div>
+              <div style="display:flex;gap:6px;margin-bottom:5px"><span class="chip red">CRITICAL</span><span class="chip navy">Chiller</span><span class="chip lt">Shift B</span></div>
+              <div class="alert-desc">Chiller-2 compressor drawing 8.4kW continuously during production gap 12:00–14:00. Running at 18% capacity with no cooling demand. Root cause: setpoint not reset after emergency override 3 shifts ago. SCADA write-back queued for 62°F setpoint correction.</div>
+              <div class="alert-meta">Detected: 14:18 EST · Est. waste: $94/shift if uncorrected · SCADA write: pending approval</div>
+            </div>
+            <button class="alert-action" onclick="openAnomaly('Chiller-2 Phantom Load')">Approve Dispatch</button>
+          </div>
+          <div class="alert-row">
+            <div class="alert-sev critical"></div>
+            <div class="alert-icon" style="background:var(--red-lt);font-size:18px">⚡</div>
+            <div class="alert-body">
+              <div class="alert-name">Compressor-7 · Peak Demand Spike — Penalty Tariff Risk</div>
+              <div style="display:flex;gap:6px;margin-bottom:5px"><span class="chip red">CRITICAL</span><span class="chip navy">Compressor</span><span class="chip amber">Tariff Risk</span></div>
+              <div class="alert-desc">Motor drawing 34kW peak — 3-phase voltage imbalance of 2.8% causing efficiency loss. Demand spike at 11:47 hit 93% of contracted capacity. AI agent recommending load shift to 22:00–06:00 window (off-peak grid rate $0.06/kWh).</div>
+              <div class="alert-meta">Detected: 11:47 EST · Tariff exposure: $280 · Dispatch recommendation: defer to off-peak</div>
+            </div>
+            <button class="alert-action" onclick="openAnomaly('Compressor-7 Peak Spike')">Schedule Shift</button>
+          </div>
+          <div class="alert-row">
+            <div class="alert-sev warning"></div>
+            <div class="alert-icon" style="background:var(--amber-lt);font-size:18px">💨</div>
+            <div class="alert-body">
+              <div class="alert-name">AHU-4 · HVAC Overcooling During Production Gap</div>
+              <div style="display:flex;gap:6px;margin-bottom:5px"><span class="chip amber">WARNING</span><span class="chip navy">HVAC</span></div>
+              <div class="alert-desc">Zone 4 air handling unit maintaining 68°F during 60-minute production gap between shifts. Setback temperature not applied. AI recommending 74°F setback during gap windows with 15-min pre-cool ramp before shift B restart.</div>
+              <div class="alert-meta">Detected: 13:55 EST · Est. waste: 2.1kWh/hr · Projected daily saving: $18</div>
+            </div>
+            <button class="alert-action">Apply Setback</button>
+          </div>
+          <div class="alert-row">
+            <div class="alert-sev warning"></div>
+            <div class="alert-icon" style="background:var(--amber-lt);font-size:18px">🔩</div>
+            <div class="alert-body">
+              <div class="alert-name">Compressed Air · Leakage Anomaly · Line 3</div>
+              <div style="display:flex;gap:6px;margin-bottom:5px"><span class="chip amber">WARNING</span><span class="chip navy">Compressed Air</span></div>
+              <div class="alert-desc">Pressure drop of 4.2 PSI detected on Line 3 between 06:00–08:00 without production activity. Pattern consistent with upstream fitting leak. Maintenance work order auto-generated.</div>
+              <div class="alert-meta">Detected: 08:14 EST · WO #2041 generated · Est. annual cost if unresolved: $4,200</div>
+            </div>
+            <button class="alert-action">View WO</button>
+          </div>
+          <div class="alert-row">
+            <div class="alert-sev warning"></div>
+            <div class="alert-icon" style="background:var(--amber-lt);font-size:18px">🔥</div>
+            <div class="alert-body">
+              <div class="alert-name">Furnace F-2 · Unnecessary Heat Cycling</div>
+              <div style="display:flex;gap:6px;margin-bottom:5px"><span class="chip amber">WARNING</span><span class="chip navy">Furnace</span></div>
+              <div class="alert-desc">F-2 cycling on/off every 8 minutes during low-production window — 40% more cycles than optimal. Controller setpoint deadband too narrow (±0.5°F). AI recommends widening to ±2.0°F to reduce cycling and thermal wear.</div>
+              <div class="alert-meta">Detected: 10:30 EST · Excess energy: 3.3kWh/shift · SCADA parameter update queued</div>
+            </div>
+            <button class="alert-action">Update Setpoint</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ LOAD DISPATCH ═══════ -->
+    <div class="page" id="page-dispatch">
+      <div class="kpi-strip ks-4">
+        <div class="kpi-card c-navy"><div class="kpi-label">Dispatches Today</div><div class="kpi-val">23</div><div class="kpi-delta delta-neu">Autonomous · all approved</div></div>
+        <div class="kpi-card c-green"><div class="kpi-label">Cost Avoided</div><div class="kpi-val">$1,240</div><div class="kpi-delta delta-pos">vs. static schedule</div></div>
+        <div class="kpi-card c-blue"><div class="kpi-label">Grid Demand Reduction</div><div class="kpi-val">18kW</div><div class="kpi-delta delta-pos">Peak shaved 3× today</div></div>
+        <div class="kpi-card c-amber"><div class="kpi-label">Next Dispatch</div><div class="kpi-val">15:00</div><div class="kpi-delta delta-warn">Price spike forecast +$0.04</div></div>
+      </div>
+
+      <!-- Dispatch Cards -->
+      <div class="section-label">ASSET DISPATCH STATUS · LIVE</div>
+      <div class="dispatch-grid">
+        <div class="dispatch-card dispatching" onclick="openDispatch('Chiller-1')">
+          <div class="dc-header"><div class="dc-name">Chiller-1</div><div class="dc-icon">❄️</div></div>
+          <div class="dc-load">62kW</div>
+          <div class="dc-load-lbl">Current draw</div>
+          <div class="dc-bar-track"><div class="dc-bar-fill" style="width:72%;background:var(--carrier-blue)"></div></div>
+          <div class="dc-action">
+            <div class="dc-status" style="color:var(--carrier-blue)">▲ Pre-cooling shift</div>
+            <span class="chip blue">Dispatching</span>
+          </div>
+        </div>
+        <div class="dispatch-card" onclick="openDispatch('Chiller-2')">
+          <div class="dc-header"><div class="dc-name">Chiller-2</div><div class="dc-icon">❄️</div></div>
+          <div class="dc-load">8.4kW</div>
+          <div class="dc-load-lbl">Phantom load</div>
+          <div class="dc-bar-track"><div class="dc-bar-fill" style="width:18%;background:var(--red)"></div></div>
+          <div class="dc-action">
+            <div class="dc-status" style="color:var(--red)">⚠ Setpoint fix pending</div>
+            <span class="chip red">Alert</span>
+          </div>
+        </div>
+        <div class="dispatch-card" onclick="openDispatch('AHU-4')">
+          <div class="dc-header"><div class="dc-name">AHU-4</div><div class="dc-icon">💨</div></div>
+          <div class="dc-load">38kW</div>
+          <div class="dc-load-lbl">HVAC draw</div>
+          <div class="dc-bar-track"><div class="dc-bar-fill" style="width:55%;background:var(--amber)"></div></div>
+          <div class="dc-action">
+            <div class="dc-status" style="color:var(--amber)">Setback override suggested</div>
+            <span class="chip amber">Watch</span>
+          </div>
+        </div>
+        <div class="dispatch-card" onclick="openDispatch('Compressor-7')">
+          <div class="dc-header"><div class="dc-name">Compressor-7</div><div class="dc-icon">🔧</div></div>
+          <div class="dc-load">34kW</div>
+          <div class="dc-load-lbl">Peak demand</div>
+          <div class="dc-bar-track"><div class="dc-bar-fill" style="width:93%;background:var(--red)"></div></div>
+          <div class="dc-action">
+            <div class="dc-status" style="color:var(--red)">93% capacity — defer off-peak</div>
+            <span class="chip red">Critical</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="panel mb14">
+          <div class="panel-head"><div class="panel-title"><span class="ptl"></span>Grid Price Signal · 24h Forecast</div><div class="panel-meta">$/kWh · Live API</div></div>
+          <div class="panel-body">
+            <div class="chart-area" style="height:130px;position:relative">
+              <div class="chart-grid"><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:30px;background:var(--green);opacity:.8"></div></div><div class="bar-lbl">00</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:28px;background:var(--green);opacity:.8"></div></div><div class="bar-lbl">02</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:32px;background:var(--green);opacity:.8"></div></div><div class="bar-lbl">04</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:45px;background:var(--amber);opacity:.8"></div></div><div class="bar-lbl">06</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:62px;background:var(--amber);opacity:.8"></div></div><div class="bar-lbl">08</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:78px;background:var(--red);opacity:.8"></div></div><div class="bar-lbl">10</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:85px;background:var(--red)"></div></div><div class="bar-lbl">12</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:80px;background:var(--red);opacity:.9"></div></div><div class="bar-lbl">14 ◀</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:82px;background:var(--red);opacity:.7"></div></div><div class="bar-lbl">16</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:68px;background:var(--amber);opacity:.7"></div></div><div class="bar-lbl">18</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:42px;background:var(--green);opacity:.7"></div></div><div class="bar-lbl">20</div></div>
+              <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:16px;height:30px;background:var(--green);opacity:.7"></div></div><div class="bar-lbl">22</div></div>
+            </div>
+            <div style="background:var(--carrier-ice);border:1px solid var(--carrier-pale);border-radius:var(--r);padding:8px 12px;margin-top:10px;font-size:11px;color:var(--carrier-navy)">
+              ✦ AI scheduling <strong>Compressor-7 deferred load</strong> to 22:00–02:00 off-peak window — projected saving <strong>$0.05/kWh × 34kW = $105</strong>
+            </div>
+          </div>
+        </div>
+        <div class="panel mb14">
+          <div class="panel-head"><div class="panel-title"><span class="ptl"></span>SCADA Set-point Write-back Queue</div><div class="panel-meta">Closed-loop dispatch</div></div>
+          <div style="padding:0 16px">
+            <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+                <div style="font-size:12.5px;font-weight:600;color:var(--ink)">Chiller-2 Setpoint Correction</div>
+                <span class="chip amber">Pending</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted)">Set cooling setpoint 58°F → 62°F off-shift</div>
+              <div style="font-size:10.5px;color:var(--faint);font-family:'DM Mono',monospace;margin-top:2px">Queued 14:18 · Requires operator approval</div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn-primary" style="font-size:11px;padding:4px 12px" onclick="approveScada(this)">Approve</button>
+                <button class="btn-secondary" style="font-size:11px;padding:4px 10px">Reject</button>
+              </div>
+            </div>
+            <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+                <div style="font-size:12.5px;font-weight:600;color:var(--ink)">AHU-4 Setback Schedule</div>
+                <span class="chip blue">Auto-approved</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted)">Gap window setback 68°F → 74°F · 12:00–13:00</div>
+              <div style="font-size:10.5px;color:var(--faint);font-family:'DM Mono',monospace;margin-top:2px">Executed 13:02 · Saved 2.1kWh</div>
+            </div>
+            <div style="padding:10px 0">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+                <div style="font-size:12.5px;font-weight:600;color:var(--ink)">Furnace F-2 Deadband Widen</div>
+                <span class="chip amber">Pending</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted)">Setpoint deadband ±0.5°F → ±2.0°F</div>
+              <div style="font-size:10.5px;color:var(--faint);font-family:'DM Mono',monospace;margin-top:2px">Queued 10:35 · Est. saving: $18/day</div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn-primary" style="font-size:11px;padding:4px 12px" onclick="approveScada(this)">Approve</button>
+                <button class="btn-secondary" style="font-size:11px;padding:4px 10px">Reject</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ ASSET HEALTH ═══════ -->
+    <div class="page" id="page-assets">
+      <div class="kpi-strip ks-4">
+        <div class="kpi-card c-navy"><div class="kpi-label">Assets Monitored</div><div class="kpi-val">48</div><div class="kpi-delta delta-neu">Chillers, HVAC, Compressors</div></div>
+        <div class="kpi-card c-green"><div class="kpi-label">Healthy</div><div class="kpi-val">41</div><div class="kpi-delta delta-pos">85% fleet</div></div>
+        <div class="kpi-card c-amber"><div class="kpi-label">Watch</div><div class="kpi-val">4</div><div class="kpi-delta delta-warn">Degraded performance</div></div>
+        <div class="kpi-card c-red"><div class="kpi-label">Critical</div><div class="kpi-val">3</div><div class="kpi-delta delta-neg">Action required</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="ptl"></span>Asset Fleet · Energy Performance Index</div>
+          <div class="panel-meta">kW / Unit · Live from SCADA</div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Type</th>
+              <th>Live Draw</th>
+              <th>Efficiency</th>
+              <th>kWh / Unit</th>
+              <th>Anomaly</th>
+              <th>Health</th>
+            </tr>
+          </thead>
+          <tbody id="asset-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════ ESG & ISO 50001 ═══════ -->
+    <div class="page" id="page-esg">
+      <div class="kpi-strip ks-4">
+        <div class="kpi-card c-green"><div class="kpi-label">Carbon Intensity MTD</div><div class="kpi-val">0.42</div><div class="kpi-delta delta-pos">↓ 8.2% vs target</div></div>
+        <div class="kpi-card c-navy"><div class="kpi-label">Energy Cost MTD</div><div class="kpi-val">$84K</div><div class="kpi-delta delta-pos">↓ 12.4% vs baseline</div></div>
+        <div class="kpi-card c-blue"><div class="kpi-label">ISO 50001 Score</div><div class="kpi-val">91/100</div><div class="kpi-delta delta-pos">↑ 6pts vs last audit</div></div>
+        <div class="kpi-card c-teal"><div class="kpi-label">Scope 2 Emissions</div><div class="kpi-val">148t</div><div class="kpi-delta delta-pos">CO₂e MTD · –14%</div></div>
+      </div>
+
+      <div class="g2">
+        <div>
+          <div class="panel mb14">
+            <div class="panel-head"><div class="panel-title"><span class="ptl"></span>ISO 50001 Compliance Indicators</div><div class="panel-meta">Auto-generated · No reconciliation</div></div>
+            <div class="panel-body">
+              <div class="pg-row"><div class="pg-lbl">Energy Review</div><div class="pg-track"><div class="pg-fill" style="width:96%;background:var(--green)"></div></div><div class="pg-val" style="color:var(--green)">96%</div></div>
+              <div class="pg-row"><div class="pg-lbl">SEUs Identified</div><div class="pg-track"><div class="pg-fill" style="width:100%;background:var(--green)"></div></div><div class="pg-val" style="color:var(--green)">100%</div></div>
+              <div class="pg-row"><div class="pg-lbl">Baseline Established</div><div class="pg-track"><div class="pg-fill" style="width:88%;background:var(--green)"></div></div><div class="pg-val" style="color:var(--green)">88%</div></div>
+              <div class="pg-row"><div class="pg-lbl">EnPIs Tracked</div><div class="pg-track"><div class="pg-fill" style="width:100%;background:var(--green)"></div></div><div class="pg-val" style="color:var(--green)">100%</div></div>
+              <div class="pg-row"><div class="pg-lbl">Objectives &amp; Targets</div><div class="pg-track"><div class="pg-fill" style="width:82%;background:var(--amber)"></div></div><div class="pg-val" style="color:var(--amber)">82%</div></div>
+              <div class="pg-row" style="margin-bottom:0"><div class="pg-lbl">Internal Audit</div><div class="pg-track"><div class="pg-fill" style="width:74%;background:var(--amber)"></div></div><div class="pg-val" style="color:var(--amber)">74%</div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title"><span class="ptl"></span>Carbon Intensity Trend · Plant 3</div><div class="panel-meta">kgCO₂/kWh · 12 months</div></div>
+            <div class="panel-body">
+              <div class="chart-area" style="height:120px;position:relative">
+                <div class="chart-grid"><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:74px;background:var(--carrier-blue);opacity:.65"></div></div><div class="bar-lbl">J</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:72px;background:var(--carrier-blue);opacity:.68"></div></div><div class="bar-lbl">F</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:70px;background:var(--carrier-blue);opacity:.70"></div></div><div class="bar-lbl">M</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:68px;background:var(--carrier-blue);opacity:.72"></div></div><div class="bar-lbl">A</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:65px;background:var(--carrier-blue);opacity:.75"></div></div><div class="bar-lbl">M</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:61px;background:var(--carrier-blue);opacity:.78"></div></div><div class="bar-lbl">J</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:58px;background:var(--green);opacity:.82"></div></div><div class="bar-lbl">J</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:55px;background:var(--green);opacity:.85"></div></div><div class="bar-lbl">A</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:52px;background:var(--green);opacity:.88"></div></div><div class="bar-lbl">S</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:50px;background:var(--green);opacity:.90"></div></div><div class="bar-lbl">O</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:47px;background:var(--green);opacity:.93"></div></div><div class="bar-lbl">N</div></div>
+                <div class="bar-grp"><div class="bar-inner" style="height:90px"><div class="c-bar" style="width:18px;height:43px;background:var(--green)"></div></div><div class="bar-lbl">D</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel mb14">
+            <div class="panel-head"><div class="panel-title"><span class="ptl"></span>Cross-Plant EnPI Benchmarking</div><div class="panel-meta">kWh / unit produced</div></div>
+            <div class="panel-body">
+              <div class="pg-row"><div class="pg-lbl">Plant 3 · Collierville</div><div class="pg-track"><div class="pg-fill" style="width:58%;background:var(--green)"></div></div><div class="pg-val" style="color:var(--green)">0.84</div></div>
+              <div class="pg-row"><div class="pg-lbl">Plant 1 · Indianapolis</div><div class="pg-track"><div class="pg-fill" style="width:65%;background:var(--carrier-blue)"></div></div><div class="pg-val">0.96</div></div>
+              <div class="pg-row"><div class="pg-lbl">Plant 5 · Tyler TX</div><div class="pg-track"><div class="pg-fill" style="width:72%;background:var(--amber)"></div></div><div class="pg-val" style="color:var(--amber)">1.06</div></div>
+              <div class="pg-row"><div class="pg-lbl">Plant 7 · Charlotte</div><div class="pg-track"><div class="pg-fill" style="width:78%;background:var(--amber)"></div></div><div class="pg-val" style="color:var(--amber)">1.14</div></div>
+              <div class="pg-row" style="margin-bottom:0"><div class="pg-lbl">Plant 9 · Monterrey MX</div><div class="pg-track"><div class="pg-fill" style="width:86%;background:var(--red)"></div></div><div class="pg-val" style="color:var(--red)">1.26</div></div>
+            </div>
+          </div>
+          <div class="panel mb14">
+            <div class="panel-head"><div class="panel-title"><span class="ptl"></span>ESG KPI Summary · Automated</div><div class="panel-meta">No per-plant reconciliation</div></div>
+            <div style="padding:0 16px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div><div style="font-size:12.5px;font-weight:600;color:var(--ink)">Total Scope 2 Emissions</div><div style="font-size:11px;color:var(--muted)">All plants · Market-based method</div></div>
+                <div style="text-align:right"><div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--green)">148t</div><div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--green)">–14% YoY</div></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div><div style="font-size:12.5px;font-weight:600;color:var(--ink)">Renewable Energy %</div><div style="font-size:11px;color:var(--muted)">PPA + REC coverage</div></div>
+                <div style="text-align:right"><div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--carrier-blue)">34%</div><div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--carrier-blue)">Target: 50% by 2030</div></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">
+                <div><div style="font-size:12.5px;font-weight:600;color:var(--ink)">ISO 50001 Audit Status</div><div style="font-size:11px;color:var(--muted)">Next certification: Q1 2026</div></div>
+                <div style="text-align:right"><span class="chip green">On Track</span></div>
+              </div>
+            </div>
+          </div>
+          <div style="background:var(--carrier-navy);border-radius:var(--r-md);padding:16px 18px;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--carrier-blue),var(--carrier-lt))"></div>
+            <div style="font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.6px;color:var(--carrier-lt);margin-bottom:6px">Target KPIs · Energy Optimisation Agent</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+              <div style="text-align:center;padding:10px;background:rgba(255,255,255,0.06);border-radius:var(--r)"><div style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff">–15%</div><div style="font-size:10px;font-family:'DM Mono',monospace;color:rgba(255,255,255,0.5);text-transform:uppercase">Energy Cost</div></div>
+              <div style="text-align:center;padding:10px;background:rgba(255,255,255,0.06);border-radius:var(--r)"><div style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff">–12%</div><div style="font-size:10px;font-family:'DM Mono',monospace;color:rgba(255,255,255,0.5);text-transform:uppercase">Carbon Intensity</div></div>
+              <div style="text-align:center;padding:10px;background:rgba(255,255,255,0.06);border-radius:var(--r)"><div style="font-family:'DM Serif Display',serif;font-size:18px;color:#4FCCA8">15 min</div><div style="font-size:10px;font-family:'DM Mono',monospace;color:rgba(255,255,255,0.5);text-transform:uppercase">Anomaly Detection</div></div>
+              <div style="text-align:center;padding:10px;background:rgba(255,255,255,0.06);border-radius:var(--r)"><div style="font-family:'DM Serif Display',serif;font-size:18px;color:#4FCCA8">8 weeks</div><div style="font-size:10px;font-family:'DM Mono',monospace;color:rgba(255,255,255,0.5);text-transform:uppercase">Deployment</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="main-overlay" onclick="if(event.target===this)closeOverlay()">
+  <div class="overlay-panel">
+    <div id="overlay-body"></div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+var ASSETS = [
+  {id:"CHL-1",name:"Chiller 1",type:"Chiller",draw:"62kW",eff:"COP 5.4",kpu:"0.82",anomaly:"None",health:"green"},
+  {id:"CHL-2",name:"Chiller 2",type:"Chiller",draw:"8.4kW",eff:"COP 1.8",kpu:"0.12",anomaly:"Phantom load",health:"red"},
+  {id:"CHL-3",name:"Chiller 3",type:"Chiller",draw:"44kW",eff:"COP 4.9",kpu:"0.67",anomaly:"None",health:"green"},
+  {id:"AHU-4",name:"AHU-4",type:"HVAC / AHU",draw:"38kW",eff:"87%",kpu:"0.58",anomaly:"Overcooling",health:"amber"},
+  {id:"AHU-5",name:"AHU-5",type:"HVAC / AHU",draw:"22kW",eff:"91%",kpu:"0.34",anomaly:"None",health:"green"},
+  {id:"CMP-7",name:"Compressor 7",type:"Compressor",draw:"34kW",eff:"82%",kpu:"0.52",anomaly:"Voltage imbalance",health:"red"},
+  {id:"CMP-8",name:"Compressor 8",type:"Compressor",draw:"28kW",eff:"90%",kpu:"0.43",anomaly:"None",health:"green"},
+  {id:"FUR-2",name:"Furnace F-2",type:"Furnace",draw:"18kW",eff:"78%",kpu:"0.28",anomaly:"Heat cycling",health:"amber"},
+  {id:"LTG-1",name:"Lighting Zone 1",type:"Lighting",draw:"12kW",eff:"95%",kpu:"0.18",anomaly:"Off-window",health:"amber"},
+];
+
+/* ── NAVIGATION ── */
+var TITLES = {
+  dashboard:"Energy Operations · Live Feed",
+  anomalies:"Anomaly Detection · AI Root-Cause",
+  dispatch:"Load Dispatch · SCADA Write-back",
+  assets:"Asset Health · Energy Performance",
+  esg:"ESG Reporting · ISO 50001 Compliance"
+};
+
+function goPage(id, clicked) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tb-nav-item, .sb-item').forEach(function(el){ el.classList.remove('active'); });
+  var pg = document.getElementById('page-'+id);
+  if (pg) pg.classList.add('active');
+  document.getElementById('subbar-title').textContent = TITLES[id] || id;
+  document.querySelectorAll('[data-page="'+id+'"]').forEach(function(el){ el.classList.add('active'); });
+  if (id === 'assets') renderAssets();
+}
+
+/* ── ASSET TABLE ── */
+function renderAssets() {
+  var healthChip = {green:'<span class="chip green">Healthy</span>', amber:'<span class="chip amber">Watch</span>', red:'<span class="chip red">Critical</span>'};
+  var anomalyChip = function(a){ return a==='None'?'<span style="color:var(--faint);font-size:11.5px">—</span>':'<span class="chip amber">'+a+'</span>'; };
+  document.getElementById('asset-tbody').innerHTML = ASSETS.map(function(a){
+    return '<tr onclick="openAsset(\''+a.id+'\')">'
+      +'<td><div class="cell-primary">'+a.name+'</div><div class="cell-sub">'+a.id+'</div></td>'
+      +'<td><span class="chip navy">'+a.type+'</span></td>'
+      +'<td style="font-family:\'DM Mono\',monospace;font-size:12px">'+a.draw+'</td>'
+      +'<td style="font-size:12px">'+a.eff+'</td>'
+      +'<td style="font-family:\'DM Mono\',monospace;font-size:12px">'+a.kpu+'</td>'
+      +'<td>'+anomalyChip(a.anomaly)+'</td>'
+      +'<td>'+healthChip[a.health]+'</td>'
+      +'</tr>';
+  }).join('');
+}
+
+/* ── TABS ── */
+function setAnomalyTab(btn, filter) {
+  document.querySelectorAll('#page-anomalies .tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+/* ── SCADA APPROVAL ── */
+function approveScada(btn) {
+  btn.innerHTML = '<span class="spinner"></span>';
+  btn.disabled = true;
+  setTimeout(function(){
+    var row = btn.closest('div[style*="padding:10px 0"]');
+    if (row) {
+      var chip = row.querySelector('.chip');
+      if (chip) { chip.className='chip green'; chip.textContent='Executed'; }
+    }
+    btn.closest('div[style*="display:flex"]').innerHTML='<div style="font-size:11px;color:var(--green);font-family:\'DM Mono\',monospace">✓ SCADA write dispatched</div>';
+  }, 1200);
+}
+
+/* ── SYNC ── */
+function syncNow(btn) {
+  btn.innerHTML = '<span class="spinner"></span> Syncing…';
+  btn.disabled = true;
+  setTimeout(function(){
+    btn.innerHTML = 'Synced ✓';
+    setTimeout(function(){
+      btn.innerHTML = '<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Sync SCADA';
+      btn.disabled = false;
+    }, 2000);
+  }, 1400);
+}
+
+/* ── OVERLAYS ── */
+function openAnomaly(name) {
+  document.getElementById('overlay-body').innerHTML =
+    '<div class="ol-head">'
+      +'<button class="ol-close" onclick="closeOverlay()">×</button>'
+      +'<div class="ol-title">'+name+'</div>'
+      +'<div class="ol-sub">AI Root-Cause Analysis · SCADA Dispatch Recommendation</div>'
+    +'</div>'
+    +'<div class="ol-body">'
+      +'<div class="ol-stats">'
+        +'<div class="ol-stat"><div class="ol-stat-lbl">Est. Waste / Shift</div><div class="ol-stat-val" style="color:var(--red)">$94</div></div>'
+        +'<div class="ol-stat"><div class="ol-stat-lbl">Detection Time</div><div class="ol-stat-val">8 min</div></div>'
+        +'<div class="ol-stat"><div class="ol-stat-lbl">Root Cause</div><div class="ol-stat-val" style="font-size:16px">Setpoint</div></div>'
+      +'</div>'
+      +'<div style="background:var(--carrier-navy);border-radius:var(--r-md);padding:16px 18px;margin-bottom:14px;position:relative;overflow:hidden">'
+        +'<div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--carrier-blue),var(--carrier-lt))"></div>'
+        +'<div style="font-family:\'DM Mono\',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.6px;color:var(--carrier-lt);margin-bottom:8px">AI Agent Analysis</div>'
+        +'<div style="font-size:12px;color:rgba(255,255,255,0.85);line-height:1.7">Chiller-2 compressor is drawing <strong style="color:#fff">8.4kW continuously</strong> during an off-shift gap with <strong style="color:#fff">zero cooling demand</strong>. Running at 18% capacity — well below the 40% minimum efficiency threshold. Root cause traced to an <strong style="color:#fff">emergency override setpoint not reset</strong> after a high-load event 3 shifts ago. AI recommends immediate SCADA write to restore the 62°F off-shift setpoint.</div>'
+      +'</div>'
+      +'<div style="background:var(--panel-alt);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;margin-bottom:14px">'
+        +'<div style="font-size:10px;font-family:\'DM Mono\',monospace;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);margin-bottom:8px">Proposed SCADA Write-back</div>'
+        +'<div style="font-size:12px;color:var(--body);line-height:1.75"><strong>Tag:</strong> CHL-2.CLNG.SP · <strong>Current:</strong> 58.0°F · <strong>Proposed:</strong> 62.0°F · <strong>Window:</strong> Off-shift (12:00–06:00) · <strong>Est. Saving:</strong> $94/shift · $2,820/month</div>'
+      +'</div>'
+      +'<div style="display:flex;gap:10px">'
+        +'<button class="btn-primary" style="flex:1;justify-content:center" onclick="approveFromOverlay(this)">Approve &amp; Dispatch to SCADA</button>'
+        +'<button class="btn-secondary" style="flex:1;justify-content:center">Schedule for Next Shift</button>'
+        +'<button class="btn-secondary" style="flex:1;justify-content:center" onclick="closeOverlay()">Close</button>'
+      +'</div>'
+    +'</div>';
+  document.getElementById('main-overlay').classList.add('open');
+}
+
+function approveFromOverlay(btn) {
+  btn.innerHTML = '<span class="spinner"></span> Writing to SCADA…';
+  btn.disabled = true;
+  setTimeout(function(){
+    btn.innerHTML = '✓ Dispatched Successfully';
+    btn.style.background = 'var(--green)';
+    btn.style.borderColor = 'var(--green)';
+  }, 1400);
+}
+
+function openDispatch(name) {
+  document.getElementById('overlay-body').innerHTML =
+    '<div class="ol-head">'
+      +'<button class="ol-close" onclick="closeOverlay()">×</button>'
+      +'<div class="ol-title">'+name+' · Dispatch Detail</div>'
+      +'<div class="ol-sub">Load Scheduling · SCADA Set-point Control</div>'
+    +'</div>'
+    +'<div class="ol-body">'
+      +'<div class="ol-stats">'
+        +'<div class="ol-stat"><div class="ol-stat-lbl">Current Draw</div><div class="ol-stat-val">62kW</div></div>'
+        +'<div class="ol-stat"><div class="ol-stat-lbl">Optimal Window</div><div class="ol-stat-val" style="font-size:16px">22:00–04:00</div></div>'
+        +'<div class="ol-stat"><div class="ol-stat-lbl">Grid Rate Now</div><div class="ol-stat-val" style="color:var(--red)">$0.18</div></div>'
+      +'</div>'
+      +'<div style="background:var(--carrier-ice);border:1px solid var(--carrier-pale);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--carrier-navy)">✦ AI Agent scheduled pre-cooling load to off-peak window 22:00–04:00. Grid price drops from $0.18 → $0.06/kWh. Projected saving: <strong>$88 tonight</strong>.</div>'
+      +'<div style="display:flex;gap:10px">'
+        +'<button class="btn-primary" style="flex:1;justify-content:center">Confirm Schedule</button>'
+        +'<button class="btn-secondary" style="flex:1;justify-content:center" onclick="closeOverlay()">Close</button>'
+      +'</div>'
+    +'</div>';
+  document.getElementById('main-overlay').classList.add('open');
+}
+
+function openAsset(id) {
+  var a = ASSETS.find(function(x){ return x.id === id; });
+  if (!a) return;
+  document.getElementById('overlay-body').innerHTML =
+    '<div class="ol-head">'
+      +'<button class="ol-close" onclick="closeOverlay()">×</button>'
+      +'<div class="ol-title">'+a.name+' · '+a.type+'</div>'
+      +'<div class="ol-sub">'+a.id+' · Live SCADA Feed · Plant 3</div>'
+    +'</div>'
+    +'<div class="ol-body">'
+      +'<div class="ol-stats">'
+        +'<div class="ol-stat"><div class="ol-stat-lbl">Live Draw</div><div class="ol-stat-val">'+a.draw+'</div></div>'
+        +'<div class="ol-stat"><div class="ol-stat-lbl">Efficiency</div><div class="ol-stat-val">'+a.eff+'</div></div>'
+        +'<div class="ol-stat"><div class="ol-stat-lbl">kWh / Unit</div><div class="ol-stat-val">'+a.kpu+'</div></div>'
+      +'</div>'
+      +'<div style="background:var(--panel-alt);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px">'
+        +'<div style="font-size:10px;font-family:\'DM Mono\',monospace;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);margin-bottom:8px">Anomaly Status</div>'
+        +'<div style="font-size:12px;color:var(--body)">'+( a.anomaly==='None'?'<span style="color:var(--green);font-weight:600">✓ No anomalies detected</span>':'<span style="color:var(--red);font-weight:600">⚠ '+a.anomaly+' detected — AI dispatch pending</span>' )+'</div>'
+      +'</div>'
+      +'<div style="display:flex;gap:10px">'
+        +'<button class="btn-primary" style="flex:1;justify-content:center">View SCADA History</button>'
+        +'<button class="btn-secondary" style="flex:1;justify-content:center" onclick="closeOverlay()">Close</button>'
+      +'</div>'
+    +'</div>';
+  document.getElementById('main-overlay').classList.add('open');
+}
+
+function closeOverlay() {
+  document.getElementById('main-overlay').classList.remove('open');
+}
+
+/* ── INIT ── */
+renderAssets();
+</script>
+</body>
+</html>
